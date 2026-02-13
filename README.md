@@ -1,7 +1,3 @@
-# AppSec for Beginners - Learn SAST, SCA & DAST
-
----
-
 ## Focus
 
 This guide helps **absolute beginners** understand:
@@ -183,10 +179,12 @@ requests==2.19.1
 docker run -d -p 9000:9000 --name sonarqube sonarqube:9.9-community
 ```
 
-Open http://localhost:9000  
-Login: `admin / admin`
+Open http://IP:9000  
+Login: `admin/admin`
 
 ---
+
+![Image descriptionl1](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/3fp2itpzb7d0lzho1tal.png)
 
 ### sonar-project.properties
 ```properties
@@ -205,10 +203,40 @@ Follow the Instructions provided here:
 
 https://docs.sonarsource.com/sonarqube-server/10.8/analyzing-source-code/scanners/sonarscanner
 
+### Install Sonar CLI
+```bash
+wget "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-8.0.1.6346-linux-x64.zip"
+sudo apt update
+sudo apt install unzip -y
+unzip sonar-scanner-cli-8.0.1.6346-linux-x64.zip
+sudo mv sonar-scanner-8.0.1.6346-linux-x64 /opt/sonar-scanner
+nano ~/.bashrc
+export SONAR_SCANNER_HOME=/opt/sonar-scanner
+export PATH="$SONAR_SCANNER_HOME/bin:$PATH"
+source ~/.bashrc
+
+```
+
 ### Run Scan
 ```bash
-sonar-scanner -Dsonar.host.url=http://localhost:9000 -Dsonar.login=<TOKEN>
+sonar-scanner -Dsonar.host.url=http://IP:9000 -Dsonar.login=<TOKEN>
 ```
+
+![Image descriptionl2](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/0ybs0w2l6av8o8joung9.png)
+
+- Check severity
+- Block merge if Critical/Blocker
+- Assign issue
+- Fix or justify
+- Re-run scan
+- Track metrics
+- Improve the process of recurring
+
+
+![Image descriptionl3](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/x54gu0mazt7xqrziwmcb.png)
+
+
+![Image descriptionl4](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/36h8xyymq6p9wvoheoho.png)
 
 ### Expected Findings
 - Hardcoded secrets
@@ -221,9 +249,20 @@ sonar-scanner -Dsonar.host.url=http://localhost:9000 -Dsonar.login=<TOKEN>
 ## Step 4: SCA with pip-audit
 
 ```bash
+sudo apt update
+sudo apt install python3-venv python3-full -y
+python3 -m venv venv
+source venv/bin/activate
 pip install pip-audit
 pip-audit -r requirements.txt
+
 ```
+
+![Image descriptionl5](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/0xc58o1t6jfqqvw7dl4w.png)
+
+Now, we will check that CVE on the internet
+
+![Image descriptionl6](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/8ofnfhax4tx0p1d9ki6p.png)
 
 ### Expected Findings
 - Vulnerable Flask version
@@ -231,14 +270,7 @@ pip-audit -r requirements.txt
 
 ---
 
-## 🌐 Step 5: Run the App
-
-```bash
-pip install -r requirements.txt
-python app.py
-```
-
-Application runs at http://localhost:5000
+Application runs at http://IP:5000
 
 ---
 
@@ -256,24 +288,30 @@ docker run -d \
 Open in browser:
 
 ```
-localhost:3000
+IP:3000
 ```
 
 Scan target by running ZAP from cli
 
 ```
-docker run --rm \                                                                                      ✔  8509  15:33:58
+docker run --rm \
   -v "$(pwd):/zap/wrk" \
   -t ghcr.io/zaproxy/zaproxy:stable \
   zap-baseline.py \
-  -t http://host.docker.internal:3000 \
+  -t http://IP:3000 \
   -r zap-report.html
+
 ```
+
+![Image descriptionl8](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/tleqkr7dvzbas34cjj6k.png)
+
+
+![Image descriptionl9](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/kdgyem7825s0tqrdu97n.png)
 
 Scan target by running ZAP from UI
 
 ```
-docker run -it \                                                                             SIGINT(2) ↵  8509  15:36:05
+docker run -it \                                                                 
   -p 8080:8080 \
   ghcr.io/zaproxy/zaproxy:stable \
   zap-webswing.sh
@@ -300,7 +338,7 @@ http://localhost:8080/zap
 
 ## 🛠️ What to Fix Next
 
-- Use parameterized SQL queries
+- Use parameterised SQL queries
 - Remove `shell=True`
 - Move secrets to environment variables
 - Upgrade dependencies
